@@ -1,184 +1,193 @@
 const userModel = require("../models/user.model");
+const foodPartnerModel = require("../models/foodPartner.model");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const foodPartnerModel=require("../models/foodPartner.model");
 
-//user sign in logic
+const cookieOptions = {
+  httpOnly: true,
+  secure: true,
+  sameSite: "none",
+};
+
+// ================= USER REGISTER =================
 const register = async (req, res) => {
-  const { fullName, email, password } = req.body;
+  try {
+    const { fullName, email, password } = req.body;
 
-  const isUserAlreadyExists = await userModel.findOne({
-    email,
-  });
-
-  if (isUserAlreadyExists) {
-    return res.status(400).json({
-      message: "Register Email is alredy Exists",
-    }).alert("Register Email is alredy Exists");
-  }
-
-  const hashedPassword = await bcrypt.hash(password, 10);
-
-  const user = await userModel.create({
-    fullName,
-    email,
-    password: hashedPassword,
-  });
-
-  const token = jwt.sign(
-    {
-      id: user._id,
-    },
-    process.env.JWT_SECRET
-  );
-
-  res.cookie("token", token);
-
-  res.status(201).json({
-    message: "User register Sucessfully",
-    user: {
-      _id: user._id,
-      email: user.email,
-      fullName: user.fullName,
-    },
-  });
-};
-
-//user login logic
-const  loginUser=async(req,res)=>{
-    const {email,password}=req.body;
-
-    const UserAllReadyExist=await userModel.findOne({email});
-
-    if(!UserAllReadyExist){
-        return res.status(400).json({
-            message:"User does not Exist You need to Signin First"
-        })
+    const exists = await userModel.findOne({ email });
+    if (exists) {
+      return res.status(400).json({
+        message: "Email already registered",
+      });
     }
 
-    const isPasswordValid=await bcrypt.compare(password,UserAllReadyExist.password); 
-    if(!isPasswordValid){
-        return res.status(400).json({
-            message:"Invalid email or password"
-        })
-    }
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-
-    const token=jwt.sign({
-        id:UserAllReadyExist._id,
-
-    },process.env.JWT_SECRET)
-
-    res.cookie('token',token);
-
-
-    res.status(200).json({
-        message:'User log in Successfully ',
-        user:{
-            _id:UserAllReadyExist._id,
-            email:UserAllReadyExist.email,
-            fullname:UserAllReadyExist.fullName
-        }
-
-    })
-};
-
-//user log out logic
-const  logoutUser=async(req,res)=>{
-    res.clearCookie("token");
-    res.status(200).json({
-        message:"User logged out successfully"
+    const user = await userModel.create({
+      fullName,
+      email,
+      password: hashedPassword,
     });
 
-};
+    const token = jwt.sign(
+      { id: user._id },
+      process.env.JWT_SECRET
+    );
 
-
-//foodpartner sign in logic 
-const registerFoodPartner=async(req,res)=>{
-    const {email,password,name}=req.body;
-
-    const foodPartnerExist=await foodPartnerModel.findOne({
-        email
-    })
-
-    if(foodPartnerExist){
-        return res.status(400).json({
-            message:"User already exists. you can move to the login page directly" 
-        })
-    }
-
-    const hashedPassword=await bcrypt.hash(password,10);
-
-    const foodpartner=await foodPartnerModel.create({
-        name,email,password:hashedPassword
-    })
-
-    const token=jwt.sign({
-        id:foodpartner._id
-    },process.env.JWT_SECRET);
-
-    res.cookie('token',token);
+    res.cookie("token", token, cookieOptions);
 
     res.status(201).json({
-        message:'Foodpartner signup successfully',
-        user:{
-            _id:foodpartner._id,
-            name:foodpartner._name,
-            email:foodpartner.email,
+      message: "User registered successfully",
+      user: {
+        _id: user._id,
+        email: user.email,
+        fullName: user.fullName,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
 
-        }
-    })
+// ================= USER LOGIN =================
+const loginUser = async (req, res) => {
+  try {
+    const { email, password } = req.body;
 
-}
-
-//foodpartner login logic
-const loginFoodPartner=async(req,res)=>{
-    const {email,password}=req.body;
-
-    const foodPartnerNotExist=await foodPartnerModel.findOne({
-        email
-    })
-
-    if(!foodPartnerNotExist){
-        return res.status(400).json({
-            message:'Foodpartner not Exist please signup'
-        })
+    const user = await userModel.findOne({ email });
+    if (!user) {
+      return res.status(400).json({
+        message: "User not found",
+      });
     }
 
-    const hashedPassword=await bcrypt.compare(password,foodPartnerNotExist.password);
-
-    if(!hashedPassword){
-        return res.status(400).json({
-            message:'Invalid Password'
-        })
+    const valid = await bcrypt.compare(password, user.password);
+    if (!valid) {
+      return res.status(400).json({
+        message: "Invalid email or password",
+      });
     }
 
-    const token=jwt.sign({
-        id:foodPartnerNotExist._id
-    },process.env.JWT_SECRET);
+    const token = jwt.sign(
+      { id: user._id },
+      process.env.JWT_SECRET
+    );
 
-    res.cookie("token",token);
+    res.cookie("token", token, cookieOptions);
 
     res.status(200).json({
-        message:"Foodpartner log in succesfully",
-        foodpartner:{
-            id:foodPartnerNotExist._id,
-            name:foodPartnerNotExist.name,
-            email:foodPartnerNotExist.email
-        }
-    })
+      message: "Login successful",
+      user: {
+        _id: user._id,
+        email: user.email,
+        fullName: user.fullName,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
 
-}
+// ================= USER LOGOUT =================
+const logoutUser = async (req, res) => {
+  res.clearCookie("token", cookieOptions);
+  res.status(200).json({
+    message: "User logged out successfully",
+  });
+};
 
+// ================= FOODPARTNER REGISTER =================
+const registerFoodPartner = async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
 
-//foodpartner log out logic
-const logoutFoodPartner=(req,res)=>{
-    res.clearCookie("token");
+    const exists = await foodPartnerModel.findOne({ email });
+    if (exists) {
+      return res.status(400).json({
+        message: "Food partner already exists",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const foodPartner = await foodPartnerModel.create({
+      name,
+      email,
+      password: hashedPassword,
+    });
+
+    const token = jwt.sign(
+      { id: foodPartner._id },
+      process.env.JWT_SECRET
+    );
+
+    res.cookie("token", token, cookieOptions);
+
+    res.status(201).json({
+      message: "Food partner registered successfully",
+      foodPartner: {
+        _id: foodPartner._id,
+        name: foodPartner.name,
+        email: foodPartner.email,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// ================= FOODPARTNER LOGIN =================
+const loginFoodPartner = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const foodPartner = await foodPartnerModel.findOne({ email });
+    if (!foodPartner) {
+      return res.status(400).json({
+        message: "Food partner not found",
+      });
+    }
+
+    const valid = await bcrypt.compare(password, foodPartner.password);
+    if (!valid) {
+      return res.status(400).json({
+        message: "Invalid password",
+      });
+    }
+
+    const token = jwt.sign(
+      { id: foodPartner._id },
+      process.env.JWT_SECRET
+    );
+
+    res.cookie("token", token, cookieOptions);
+
     res.status(200).json({
-        message:"FoodPartner Logout Successfully"
-    })
-}
+      message: "Food partner login successful",
+      foodPartner: {
+        _id: foodPartner._id,
+        name: foodPartner.name,
+        email: foodPartner.email,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
 
+// ================= FOODPARTNER LOGOUT =================
+const logoutFoodPartner = (req, res) => {
+  res.clearCookie("token", cookieOptions);
+  res.status(200).json({
+    message: "Food partner logged out successfully",
+  });
+};
 
-//this is module are exporting in the form of the object 
-module.exports = { register ,loginUser,logoutUser,registerFoodPartner,loginFoodPartner,logoutFoodPartner};
+module.exports = {
+  register,
+  loginUser,
+  logoutUser,
+  registerFoodPartner,
+  loginFoodPartner,
+  logoutFoodPartner,
+};

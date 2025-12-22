@@ -1,10 +1,12 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
+import React from "react";
+import { createRoot } from "react-dom/client";
+import axios from "axios";
+import "./index.css";
+import App from "./App.jsx";
 
-createRoot(document.getElementById('root')).render(
-  
-    <App />
+// ✅ IMPORTANT: send cookies with every request
+axios.defaults.withCredentials = true;
 
-)
+createRoot(document.getElementById("root")).render(
+  <App />
+);
