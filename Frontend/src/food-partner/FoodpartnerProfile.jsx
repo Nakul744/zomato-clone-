@@ -13,7 +13,7 @@ const FoodpartnerProfile = () => {
     const fetchFoodPartnerProfile = async () => {
       try {
         const res = await axios.get(
-          `http://localhost:5000/api/foodpartner/profile/${foodPartnerId}`,
+          `${import.meta.env.VITE_API_URL}/api/foodpartner/profile/${foodPartnerId}`,
           { withCredentials: true }
         );
         console.log(res.data);

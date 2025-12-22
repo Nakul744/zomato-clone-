@@ -13,7 +13,7 @@ const FoodPartnerMyProfile = () => {
     const loadProfile = async () => {
       try {
         const res = await axios.get(
-          "http://localhost:5000/api/foodpartner/profile",
+          `${import.meta.env.VITE_API_URL}/api/foodpartner/profile`,
           { withCredentials: true }
         );
 
@@ -80,7 +80,7 @@ const FoodPartnerMyProfile = () => {
           <button
             onClick={async () => {
               await axios.get(
-                "http://localhost:5000/api/auth/foodpartner/logout",
+                `${import.meta.env.VITE_API_URL}/api/auth/foodpartner/logout`,
                 {},
                 { withCredentials: true }
               );

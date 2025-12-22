@@ -34,7 +34,7 @@ const CreateFoodPartner = () => {
       setLoading(true);
 
       await axios.post(
-        "http://localhost:5000/api/food",
+        `${import.meta.env.VITE_API_URL}/api/food`,
         data,
         {
           withCredentials: true,
@@ -63,7 +63,7 @@ const CreateFoodPartner = () => {
   const handleLogout = async () => {
     try {
       await axios.get(
-        "http://localhost:5000/api/auth/foodpartner/logout",
+        `${import.meta.env.VITE_API_URL}/api/auth/foodpartner/logout`,
         { withCredentials: true }
       );
       navigate("/foodpartner/login");

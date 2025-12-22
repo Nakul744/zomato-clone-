@@ -15,7 +15,7 @@ const Home = () => {
     const fetchVideos = async () => {
       try {
         const res = await axios.get(
-          "http://localhost:5000/api/food",
+          `${import.meta.env.VITE_API_URL}/api/food`,
           { withCredentials: true }
         );
 
@@ -35,7 +35,7 @@ const Home = () => {
   const handleLogout = async () => {
     try {
       await axios.get(
-        "http://localhost:5000/api/auth/user/logout",
+        `${import.meta.env.VITE_API_URL}/api/auth/user/logout`,
         { withCredentials: true }
       );
       navigate("/user/login");

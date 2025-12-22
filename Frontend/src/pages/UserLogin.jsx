@@ -13,7 +13,7 @@ const UserLogin = () => {
   const handleSubmit=async(e)=>{
     e.preventDefault();
     try{
-      const res= await axios.post("http://localhost:5000/api/auth/user/login",userData,{ withCredentials: true });
+      const res= await axios.post(`${import.meta.env.VITE_API_URL}/api/auth/user/login`,userData,{ withCredentials: true });
       console.log(res);
      
       alert('Login Successfully')

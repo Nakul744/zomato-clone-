@@ -14,7 +14,7 @@ const UserSignUp = () => {
     e.preventDefault();
     try {
       const res = await axios.post(
-        "http://localhost:5000/api/auth/user/register",
+        `${import.meta.env.VITE_API_URL}/api/auth/user/register`,
         userData,
         { withCredentials: true }
       );
