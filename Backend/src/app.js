@@ -12,7 +12,7 @@ const app = express();
 
 app.use(
   cors({
-    origin: "https://zomato-clone-ochre-omega.vercel.app",
+    origin: "https://zomato-clone-bay-three.vercel.app",
     credentials: true,
   })
 );
